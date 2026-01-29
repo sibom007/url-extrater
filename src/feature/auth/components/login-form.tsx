@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { GalleryVerticalEnd } from "lucide-react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +19,7 @@ import { authClient } from "@/lib/auth-client";
 
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 /* ----------------------------- Schema ----------------------------- */
 
@@ -36,14 +36,20 @@ export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const [isLoading, setIsLoading] = React.useState(false);
+
   const router = useRouter();
-  const isPanding = authClient.useSession().isPending;
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "vaispark400@gmail.com",
+      password: "Sibom1234",
+    },
   });
 
   async function onSubmit(values: LoginFormValues) {
+    setIsLoading(true);
     await authClient.signIn.email(
       {
         email: values.email,
@@ -55,7 +61,11 @@ export function LoginForm({
           toast.success("Login successfully!");
         },
         onError: (ctx) => {
-          toast.error(ctx.error.statusText ?? "An unexpected error occurred!");
+          toast.error(ctx.error.message ?? "An unexpected error occurred!");
+          setIsLoading(false);
+        },
+        onSettled: () => {
+          setIsLoading(false);
         },
       },
     );
@@ -70,8 +80,13 @@ export function LoginForm({
             <Link
               href="/"
               className="flex flex-col items-center gap-2 font-medium">
-              <div className="flex size-8 items-center justify-center rounded-md">
-                <GalleryVerticalEnd className="size-6" />
+              <div className="flex size-10 items-center justify-center rounded-md">
+                <Image
+                  src={"/logo.svg"}
+                  alt="logo"
+                  width={50}
+                  height={50}
+                />
               </div>
               <span className="sr-only">Url Extracter</span>
             </Link>
@@ -89,6 +104,7 @@ export function LoginForm({
               id="email"
               type="email"
               {...form.register("email")}
+              disabled={isLoading}
             />
             {form.formState.errors.email && (
               <p className="text-sm text-destructive">
@@ -104,6 +120,7 @@ export function LoginForm({
               type="password"
               placeholder="********"
               {...form.register("password")}
+              disabled={isLoading}
             />
             {form.formState.errors.password && (
               <p className="text-sm text-destructive">
@@ -113,7 +130,7 @@ export function LoginForm({
           </Field>
 
           <Field>
-            <Button isLoading={isPanding} disabled={isPanding} type="submit">
+            <Button isLoading={isLoading} disabled={isLoading} type="submit">
               Login
             </Button>
           </Field>

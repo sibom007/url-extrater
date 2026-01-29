@@ -1,6 +1,5 @@
 "use client";
 import * as React from "react";
-import { GalleryVerticalEnd } from "lucide-react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,6 +17,7 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import Image from "next/image";
 
 /* ----------------------------- Schema ----------------------------- */
 
@@ -40,14 +40,15 @@ export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const [isLoading, setIsLoading] = React.useState(false);
   const router = useRouter();
-  const isPanding = authClient.useSession().isPending;
 
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
   });
 
   async function onSubmit(values: SignupFormValues) {
+    setIsLoading(true);
     await authClient.signUp.email(
       {
         name: values.username,
@@ -60,7 +61,11 @@ export function SignupForm({
           toast.success("Account Create successfully!");
         },
         onError: (ctx) => {
+          setIsLoading(false);
           toast.error(ctx.error.statusText ?? "An unexpected error occurred!");
+        },
+        onSettled: () => {
+          setIsLoading(false);
         },
       },
     );
@@ -75,8 +80,8 @@ export function SignupForm({
             <a
               href="#"
               className="flex flex-col items-center gap-2 font-medium">
-              <div className="flex size-8 items-center justify-center rounded-md">
-                <GalleryVerticalEnd className="size-6" />
+              <div className="flex size-10 items-center justify-center rounded-md">
+                <Image src={"/logo.svg"} alt="logo" width={50} height={50} />
               </div>
               <span className="sr-only">Acme Inc.</span>
             </a>
@@ -108,6 +113,7 @@ export function SignupForm({
               id="email"
               type="email"
               {...form.register("email")}
+              disabled={isLoading}
             />
             {form.formState.errors.email && (
               <p className="text-sm text-destructive">
@@ -123,6 +129,7 @@ export function SignupForm({
               id="password"
               type="password"
               {...form.register("password")}
+              disabled={isLoading}
             />
             {form.formState.errors.password && (
               <p className="text-sm text-destructive">
@@ -132,7 +139,7 @@ export function SignupForm({
           </Field>
 
           <Field>
-            <Button isLoading={isPanding} disabled={isPanding} type="submit">
+            <Button isLoading={isLoading} disabled={isLoading} type="submit">
               Sign up
             </Button>
           </Field>

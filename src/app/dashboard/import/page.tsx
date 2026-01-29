@@ -1,8 +1,6 @@
+import { ImportView } from "@/feature/import/components/import-view";
+
 const ImportPage = () => {
-  return (
-    <div>
-      <h1>ImportPage</h1>
-    </div>
-  );
+  return <ImportView />;
 };
 export default ImportPage;
