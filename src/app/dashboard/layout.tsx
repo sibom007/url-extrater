@@ -1,18 +1,24 @@
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/feature/dashboard/components/app-sidebar";
-import React from "react";
-
 import { SideBarNavbar } from "@/feature/dashboard/components/sidebar-navbar";
+import React from "react";
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <div className="flex h-screen w-screen overflow-hidden">
+        {/* Sidebar stays fixed */}
+        <AppSidebar />
 
-      <SidebarInset>
-        <SideBarNavbar />
-        <main className="p-4">{children}</main>
-      </SidebarInset>
+        {/* Right panel with navbar + scrollable content */}
+        <div className="flex flex-col flex-1 overflow-hidden">
+          {/* Fixed navbar */}
+          <SideBarNavbar />
+
+          {/* Only this scrolls vertically */}
+          <main className="flex-1 overflow-auto p-4">{children}</main>
+        </div>
+      </div>
     </SidebarProvider>
   );
 }
